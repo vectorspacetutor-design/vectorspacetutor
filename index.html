@@ -884,8 +884,113 @@
 
                 </div>
             </div>
+       
+<!-- Automatic Individual Question Listings -->
+<div class="offering-section" id="automatic-question-list">
+    <h3 style="color: var(--primary-navy);">
+        Individual Examination Questions
+    </h3>
+
+    <p>Search for questions and access their PDF papers and video solutions.</p>
+
+    <input
+        type="text"
+        id="question-search"
+        placeholder="Search by subject, year or question number..."
+        style="width:100%; padding:12px; margin:12px 0; border:1px solid #ccc; border-radius:6px;"
+    >
+
+    <div id="questions-container">
+        Loading examination questions...
+    </div>
+</div>
+<!-- End Automatic Individual Question Listings -->
+
         </section>
         <!-- --- End Examination Question Bank --- -->
+
+        
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const container = document.getElementById("questions-container");
+    const search = document.getElementById("question-search");
+
+    if (!container || !search) return;
+
+    let questions = [];
+
+    try {
+        const response = await fetch("questions/questions.json");
+
+        if (!response.ok) {
+            throw new Error("Could not load question database.");
+        }
+
+        questions = await response.json();
+
+        function displayQuestions(items) {
+            container.innerHTML = "";
+
+            if (items.length === 0) {
+                container.textContent = "No matching questions found.";
+                return;
+            }
+
+            items.forEach(q => {
+                const card = document.createElement("div");
+                card.className = "unit-card";
+
+                const heading = document.createElement("h4");
+                heading.textContent =
+                    q.subject + " - Question " + q.questionNumber;
+
+                const details = document.createElement("p");
+                details.textContent =
+                    q.session + " " + q.year;
+
+                const pdf = document.createElement("a");
+                pdf.href = q.pdf;
+                pdf.target = "_blank";
+                pdf.rel = "noopener";
+                pdf.textContent = "View Question PDF";
+
+                const video = document.createElement("a");
+                video.href = q.video;
+                video.target = "_blank";
+                video.rel = "noopener";
+                video.textContent = "Watch Video Solution";
+
+                card.append(heading, details, pdf);
+                card.append(document.createElement("br"));
+                card.append(video);
+
+                container.appendChild(card);
+            });
+        }
+
+        displayQuestions(questions);
+
+        search.addEventListener("input", function () {
+            const term = search.value.toLowerCase();
+
+            const filtered = questions.filter(q =>
+                q.subject.toLowerCase().includes(term) ||
+                String(q.questionNumber).includes(term) ||
+                String(q.year).includes(term) ||
+                q.session.toLowerCase().includes(term)
+            );
+
+            displayQuestions(filtered);
+        });
+
+    } catch (error) {
+        container.textContent =
+            "Question bank is temporarily unavailable. Please try again later.";
+        console.error(error);
+    }
+});
+</script>
+
 
         <!-- --- Monthly Packages & Pricing Section --- -->
         <h2>Monthly Coaching Packages</h2>
